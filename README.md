@@ -37,13 +37,25 @@ If the commit gets a red ✗, **nothing changed on the live page**. Open the run
 
 Ask for the change in plain language, e.g. "Move the 12 Nov screening to 19:00 and mark the 20 Nov workshop as cancelled." The agent follows the rules in [CLAUDE.md](CLAUDE.md): it edits only `programme.json`, runs the validator, shows you the diff, then commits and pushes.
 
+## Partner logos
+
+A second embed, near the bottom of the CMS page: a grid of the exhibition partners' logos, at https://jpatterson-chk.github.io/aedes-programme/partners.html. Paste [`embed/cms-snippet-partners.html`](embed/cms-snippet-partners.html) into a CMS text block; it sizes itself like the programme.
+
+The logos are served from this repo (`site/partners/`), so their transparency survives (the CMS flattens PNG/WebP transparency and won't take SVG). To add, remove or reorder a partner, edit the list at the top of [`scripts/partner-logos.mjs`](scripts/partner-logos.mjs) and run it on the folder of source files (needs ImageMagick, `brew install imagemagick`):
+
+```sh
+npm run partner-logos -- "/path/to/logos_for website"
+```
+
+It trims and resizes each logo, removes a solid white background where asked, and writes the grid into `site/partners.html`. In the site's dark mode (21:00–07:59) the logos turn white; a logo with white lettering (GROHE) gets its own white version instead.
+
 ## Development
 
 ```sh
 npm run validate      # check programme.json, list details still to be confirmed
 npm test              # check the validator catches broken data, and the .ics calendar files
 npm run test:build    # build dist/ and check the prerendered page + structured data
-npm run serve         # programme on :8000, CMS-like harness on http://localhost:8001/dev/embed-test.html
+npm run serve         # programme on :8000, CMS-like harness on http://localhost:8001/dev/embed-test.html (partners: /dev/partners-test.html)
 npm run test:embed    # Playwright: auto-height, layout, filter, past/now and fallback in the harness (stop `serve` first)
 ```
 

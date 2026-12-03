@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Partners embed test harness</title>
+  <!--
+    As dev/embed-test.html, for the partner logos: a CMS-like page with the exact snippet from
+    embed/cms-snippet-partners.html, pointed at the dev origin.
+    Run `node scripts/serve.mjs`, then open http://localhost:8001/dev/partners-test.html
+    Add ?fallback to strip the onload handler (fixed-height fallback), or ?theme=dark for night mode.
+  -->
+  <style>
+    html { font-size: 24px; font-family: Arial, sans-serif; line-height: 1.2; color: black; background: #F5F5F5; }
+    @media (max-width: 736px) { html { font-size: 18px; } }
+    body { margin: 0; }
+    section.content { margin: 10vh 0 30vh; }
+    section.content > h2 { font-size: 2.66666667rem; font-weight: 400; margin: 10vh .6rem; }
+    .primitive.text { padding: .6rem; }
+    @media (min-width: 768px) { .primitive.text { max-width: 75vw; } }
+    html.dark { color: white; background: #0a0a0a; }   /* html.dark on the site */
+    #harness-status { position: fixed; right: 8px; bottom: 8px; z-index: 9; font: 12px/1.4 ui-monospace, monospace; background: #fff; padding: 4px 8px; border: 1px solid #ccc; }
+  </style>
+</head>
+<body>
+  <section class="content">
+    <h2>Partners</h2>
+    <div class="primitive text" id="embed"></div>
+  </section>
+  <div id="harness-status" aria-hidden="true"></div>
+  <script>
+    const PROD_PAGE = 'https://jpatterson-chk.github.io/aedes-programme/partners.html';
+    const PROD_ORIGIN = 'https://jpatterson-chk.github.io';
+    const DEV_ORIGIN = `${location.protocol}//${location.hostname}:8000`;
+
+    (async () => {
+      const snippet = await (await fetch('/embed/cms-snippet-partners.html', { cache: 'no-store' })).text();
+      const params = new URLSearchParams(location.search);
+      const theme = params.get('theme'), hour = new Date().getHours();
+      const page = `${DEV_ORIGIN}/partners.html${theme ? `?theme=${encodeURIComponent(theme)}` : ''}`;
+      document.documentElement.classList.toggle('dark', theme === 'dark' || (theme !== 'light' && (hour < 8 || hour > 20)));
+      const box = document.getElementById('embed');
+      box.innerHTML = snippet.replaceAll(PROD_PAGE, page).replaceAll(PROD_ORIGIN, DEV_ORIGIN);
+      const iframe = box.querySelector('iframe');
+      const fallback = params.has('fallback');
+      if (fallback) iframe.removeAttribute('onload');   // runs before the iframe's load event
+
+      const status = document.getElementById('harness-status');
+      const update = () => {
+        status.textContent = `${fallback ? 'FALLBACK · ' : ''}viewport ${innerWidth}px · iframe ${Math.round(iframe.getBoundingClientRect().width)}×${Math.round(iframe.getBoundingClientRect().height)}px`;
+      };
+      new ResizeObserver(update).observe(iframe);
+      addEventListener('resize', update);
+      update();
+    })();
+  </script>
+</body>
+</html>

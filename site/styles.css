@@ -161,6 +161,22 @@ html.dark .register-form { background: var(--light-bg); padding: var(--gutter); 
 @media (min-width: 768px) { .policy { max-width: 75vw; } }
 @media (max-width: 736px) { html:has(.policy) { font-size: 18px; } }
 
+/* Partner logos (partners.html, written by scripts/partner-logos.mjs). The iframe's own width picks the
+   column count, at the site's 736px and 1220px breakpoints: 2, 4 or 6 across (12 logos fill every row).
+   Cells are 3:2 (CELL_RATIO in the script); each logo's width (--w) gives it about the same area. */
+.partners {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(var(--partner-cols, 2), minmax(0, 1fr)); gap: var(--gutter);
+}
+@media (min-width: 737px) { .partners { --partner-cols: 4; } }
+@media (min-width: 1221px) { .partners { --partner-cols: 6; } }
+.partners li { aspect-ratio: 3 / 2; display: flex; align-items: center; justify-content: center; }
+.partners img { display: block; width: var(--w); height: auto; }
+/* Dark: logos turn white, except those with their own dark version (white lettering would be lost). */
+html.dark .partners img:not(.light-only, .dark-only) { filter: brightness(0) invert(1); }
+html:not(.dark) .partners .dark-only,
+html.dark .partners .light-only { display: none; }
+
 /* Pill, as .btn on the site */
 .btn {
   display: inline-block;

@@ -4,21 +4,24 @@
 // on load and on every resize. We answer with { type: 'ck-programme:height', height } whenever
 // #app changes size, and lay out for the parent's viewport width rather than the iframe's.
 // Without a hello (e.g. the CMS strips onload) the page simply scrolls inside the fixed-height iframe.
+// The partners page uses the same script with its own message names: <html data-embed="ck-partners">
+// (ck-partners:hello / ck-partners:height, from embed/cms-snippet-partners.html).
 
 (() => {
   if (window.parent === window) return;
 
+  const ns = document.documentElement.dataset.embed || 'ck-programme';
   const app = document.getElementById('app');
   let target = '*';   // height isn't sensitive; narrowed to the parent's origin once it says hello
   let frame = 0;
 
   const post = () => window.parent.postMessage(
-    { type: 'ck-programme:height', height: Math.ceil(app.getBoundingClientRect().height) },
+    { type: `${ns}:height`, height: Math.ceil(app.getBoundingClientRect().height) },
     target,
   );
 
   addEventListener('message', (e) => {
-    if (e.source !== window.parent || e.data?.type !== 'ck-programme:hello') return;
+    if (e.source !== window.parent || e.data?.type !== `${ns}:hello`) return;
     target = e.origin;
     document.documentElement.classList.add('is-autoheight');
     if (Number.isFinite(e.data.width)) window.ckProgramme?.setViewportWidth(e.data.width);

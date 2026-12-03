@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" data-embed="ck-partners">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Partners: Building the Existing City | CHYBÍK + KRIŠTOF at Aedes, Berlin</title>
+  <!-- chybik-kristof.com turns dark from 21:00 to 07:59, visitor's local time (html.dark, set once on load).
+       Same rule here, before first paint. ?theme=dark or ?theme=light overrides it, for testing.
+       .embedded (inside the CMS iframe) drops the page's own padding and background, as in app.js. -->
+  <script>(function () {
+    var r = document.documentElement, t = new URLSearchParams(location.search).get('theme'), h = new Date().getHours();
+    if (t === 'dark' || (t !== 'light' && (h < 8 || h > 20))) r.classList.add('dark');
+    if (window.parent !== window) r.classList.add('embedded');
+  })();</script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- The logo grid is written by scripts/partner-logos.mjs (logos, order, names, sizes): edit the list there
+       and run it again, rather than editing the grid by hand. Embedded via embed/cms-snippet-partners.html. -->
+  <main id="app">
+    <!-- partners:start -->
+    <ul class="partners" aria-label="Exhibition partners">
+      <li><img src="partners/ppf-foundation.png" alt="PPF Foundation" width="356" height="220" style="--w: 50.7%"></li>
+      <li><img src="partners/grohe.png" alt="GROHE" width="320" height="400" style="--w: 31%" class="light-only"><img src="partners/grohe-dark.png" alt="GROHE" width="320" height="400" style="--w: 31%" class="dark-only"></li>
+      <li><img src="partners/brno.png" alt="Brno" width="800" height="187" style="--w: 71.6%"></li>
+      <li><img src="partners/vitra.png" alt="Vitra" width="789" height="257" style="--w: 60.7%"></li>
+      <li><img src="partners/mmcite.png" alt="mmcité" width="800" height="149" style="--w: 80.3%"></li>
+      <li><img src="partners/czech-centre-berlin.png" alt="Czech Centre Berlin" width="800" height="114" style="--w: 86%"></li>
+      <li><img src="partners/czechtourism.png" alt="CzechTourism" width="800" height="124" style="--w: 86%"></li>
+      <li><img src="partners/enprag.png" alt="Enprag" width="800" height="201" style="--w: 69.1%"></li>
+      <li><img src="partners/master-and-master.png" alt="Master &amp; Master" width="800" height="87" style="--w: 86%"></li>
+      <li><img src="partners/punkt.png" alt="PUNKT" width="800" height="124" style="--w: 86%"></li>
+      <li><img src="partners/vinohradsky-pivovar.png" alt="Vinohradský pivovar" width="400" height="400" style="--w: 34.6%"></li>
+      <li><img src="partners/qubus.png" alt="Qubus" width="800" height="363" style="--w: 51.4%"></li>
+    </ul>
+    <!-- partners:end -->
+  </main>
+  <script src="embed-child.js" defer></script>
+</body>
+</html>

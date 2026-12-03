@@ -1,4 +1,4 @@
-// Copies site/ → dist/, stamps the commit SHA into index.html (styles.css?v=SHA, app.js?v=SHA, …)
+// Copies site/ → dist/, stamps the commit SHA into index.html and partners.html (styles.css?v=SHA, app.js?v=SHA, …)
 // so a deploy never mixes old cached code with new, prerenders the programme into index.html
 // (readable without scripts), and writes the calendar files (ics/<id>.ics per event, programme.ics for all).
 // programme.json is fetched with ?t=<now> by app.js.
@@ -27,16 +27,25 @@ const data = JSON.parse(await readFile(join(SITE, 'data', 'programme.json'), 'ut
 await rm(DIST, { recursive: true, force: true });
 await cp(SITE, DIST, { recursive: true });
 
-const indexFile = join(DIST, 'index.html');
-const html = await readFile(indexFile, 'utf8');
 let stamped = 0;
-const out = html.replace(/(href|src)="([\w-]+\.(?:css|js))"/g, (_, attr, file) => {
-  stamped++;
-  return `${attr}="${file}?v=${sha}"`;
-});
-if (stamped === 0) throw new Error('build.mjs: no styles/scripts found to stamp in index.html');
+const stamp = (html, page) => {
+  const before = stamped;
+  const out = html.replace(/(href|src)="([\w-]+\.(?:css|js))"/g, (_, attr, file) => {
+    stamped++;
+    return `${attr}="${file}?v=${sha}"`;
+  });
+  if (stamped === before) throw new Error(`build.mjs: no styles/scripts found to stamp in ${page}`);
+  return out;
+};
+
+const indexFile = join(DIST, 'index.html');
+const out = stamp(await readFile(indexFile, 'utf8'), 'index.html');
 // Stamp first, then prerender, so links inside the programme are never touched by the stamping.
 await writeFile(indexFile, prerender(out, data));
+
+// The partner logos page (embedded separately) is static: its grid is written by scripts/partner-logos.mjs.
+const partnersFile = join(DIST, 'partners.html');
+await writeFile(partnersFile, stamp(await readFile(partnersFile, 'utf8'), 'partners.html'));
 
 // Module imports inside app.js get the same stamp, so a cached old render.js can't pair with new app.js.
 const appFile = join(DIST, 'app.js');

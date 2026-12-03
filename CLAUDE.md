@@ -22,6 +22,12 @@ Exhibition programme for Chybík + Krištof at Aedes, Berlin (22 Oct – 3 Dec 2
 - Always run `node scripts/validate.mjs` before committing. It prints the outstanding "to be confirmed" list too.
 - Then: show the diff, commit with a descriptive message (e.g. "Move 12 Nov screening to 19:00"), push.
 
+## Partner logos
+
+- A separate embed: `site/partners.html`, pasted into the CMS with `embed/cms-snippet-partners.html` (message names `ck-partners:hello` / `ck-partners:height`, set by `data-embed` on its `<html>`).
+- The grid is generated: edit the `PARTNERS` list (order, names, options) in `scripts/partner-logos.mjs` and rerun it on the source folder (Google Drive, `15 PARTNERS/logos_for website`). Never edit the grid in `partners.html` or the files in `site/partners/` by hand.
+- Keep logos as supplied (colours, white lettering): only trim, resize, and remove solid white backgrounds. `alt` is the partner's name as the logo shows it; ask rather than guess names or links.
+
 ## Building the page
 
 - Plain HTML + CSS + vanilla JS. No framework, no runtime dependencies. Playwright is dev-only. The one exception is Tally's `embed.js`, which `app.js` loads only when a registration form is first opened (it sizes the form); the form still works without it.

@@ -84,5 +84,16 @@ ok(recommendedIds.every((id) => new RegExp(`<li id="${id}" class="[^"]*\\brecomm
 const regLd = programmeJsonLd(reg).subEvent;
 ok(regLd[0].offers.url === 'https://tally.so/r/wzeAYa' && regLd[1].offers.url.endsWith('#by-email'), 'JSON-LD: offer URL is the form, or the event on the page', regLd.map((e) => e.offers.url).join(', '));
 
+// Partner logos page (partners.html, grid written by scripts/partner-logos.mjs)
+const partners = await readFile(join(ROOT, 'dist', 'partners.html'), 'utf8');
+const logos = [...partners.matchAll(/<img ([^>]+)>/g)].map((m) => Object.fromEntries([...m[1].matchAll(/([\w-]+)="([^"]*)"/g)].map((a) => [a[1], a[2]])));
+ok(logos.length > 0 && partners.includes('class="partners"'), `partners page has the logo grid (${(partners.match(/<li>/g) ?? []).length} partners)`);
+ok(/(href|src)="(styles\.css|embed-child\.js)\?v=\w+"/.test(partners) && partners.includes('data-embed="ck-partners"'), 'partners page: assets version-stamped, own embed message names');
+const unreadable = logos.filter((l) => !l.alt || !(Number(l.width) > 0 && Number(l.height) > 0) || !/^--w: [\d.]+%$/.test(l.style ?? ''));
+ok(unreadable.length === 0, 'every logo has alt text, width/height and a grid size', unreadable.map((l) => l.src).join(', '));
+const notFound = [];
+for (const l of logos) await readFile(join(ROOT, 'dist', l.src)).catch(() => notFound.push(l.src));
+ok(notFound.length === 0, 'every logo file is in dist/', notFound.join(', '));
+
 console.log(failed ? `\n${failed} check(s) failed.` : '\nAll build checks passed.');
 process.exit(failed ? 1 : 0);

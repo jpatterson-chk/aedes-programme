@@ -70,4 +70,5 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   console.log('Programme:  http://localhost:8000/');
   console.log('Harness:    http://localhost:8001/dev/embed-test.html');
   console.log('Fallback:   http://localhost:8001/dev/embed-test.html?fallback');
+  console.log('Partners:   http://localhost:8001/dev/partners-test.html');
 }
