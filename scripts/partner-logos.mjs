@@ -6,7 +6,8 @@
 // For each partner below, in this order: trims the empty space around the logo, scales it to fit
 // MAX_SIZE (2–3× the largest size it's shown at), and saves it as site/partners/<id>.png with its
 // transparency. The grid gives every logo about the same area, so long wordmarks and compact marks
-// look equally weighted; `scale` nudges one logo up or down if it still looks too heavy or light.
+// look equally weighted; `scale` nudges one logo up or down if it still looks too heavy or light,
+// and `width` (% of the cell's width) sets a logo's size outright, ignoring the caps.
 //
 // Options per partner:
 //   whiteToAlpha  the source has a solid white background (e.g. a greyscale TIF): white becomes transparent
@@ -22,8 +23,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const PARTNERS = [
-  { id: 'ppf-foundation', name: 'PPF Foundation', source: '1_PPF Foundation RGB black for screens.png', scale: 1.15 },
-  { id: 'grohe', name: 'GROHE', source: '2_ZZH_LOGO_STRAPL2LB_RGB_000_02.png', darkVariant: 'knockout' },
+  { id: 'ppf-foundation', name: 'PPF Foundation', source: '1_PPF Foundation RGB black for screens.png', width: 60 },
+  { id: 'grohe', name: 'GROHE', source: '2_ZZH_LOGO_STRAPL2LB_RGB_000_02.png', darkVariant: 'knockout', width: 40 },
   { id: 'brno', name: 'Brno', source: '3_Brno_logo_BLACK_RGB_OZ.png' },
   { id: 'vitra', name: 'Vitra', source: '4_vitra logo\\78680_Vitra Logo black_master.tif', whiteToAlpha: true },
   { id: 'mmcite', name: 'mmcité', source: '5_mmcite.png' },
@@ -94,7 +95,7 @@ for (const p of PARTNERS) {
     // White parts fade to transparent, everything else becomes solid white (anything darker than 40% grey).
     magick(file, '-channel', 'A', '-fx', 'a*clamp((1-intensity)/0.6)', '+channel', '-fill', 'white', '-colorize', '100%', PNG_OUT, dark);
   }
-  items.push({ ...p, w, h, share: widthShare(w, h, p.scale), dark });
+  items.push({ ...p, w, h, share: p.width ?? widthShare(w, h, p.scale), dark });
   console.log(`✓ ${p.id}.png  ${w}×${h}${dark ? `  + ${p.id}-dark.png` : ''}`);
 }
 
