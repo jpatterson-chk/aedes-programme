@@ -6,7 +6,7 @@
 import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isRecommended, renderProgramme } from '../site/render.js';
+import { FEATURES, isRecommended, renderProgramme } from '../site/render.js';
 import { jsonLdScript, programmeJsonLd } from './jsonld.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -60,13 +60,20 @@ const out = renderProgramme(tricky, { baseUrl: 'https://example.com/' });
 ok(out.includes('A &amp; B &lt;script&gt;alert(1)&lt;/script&gt; &quot;quoted&quot;') && !out.includes('<script>'), 'titles and descriptions are HTML-escaped');
 ok(!jsonLdScript(programmeJsonLd(tricky)).slice(0, -'</script>'.length).includes('</script'), 'JSON-LD can’t be closed early by text in the data');
 
-// Registration: a Tally form when the event has one, else the email as before
+// Archive (the exhibition has closed): no Register buttons, calendar menus or subscribe links on the page,
+// and the JSON-LD offers point at the events on the page, not the closed forms
+if (!FEATURES.registration) ok(!/class="btn( register)?" href=|register-form/.test(app), 'archive: no Register buttons');
+if (!FEATURES.addToCalendar) ok(!/calendar-picker|webcal:|Subscribe to/.test(app), 'archive: no add-to-calendar menus or subscribe links');
+if (!FEATURES.registration && ld) ok(ld.subEvent.every((e) => e.offers.url === e.url), 'archive: JSON-LD offers link to the events on the page');
+
+// Registration (when FEATURES.registration is on): a Tally form when the event has one, else the email as before
+const regFeatures = { ...FEATURES, registration: true };
 const reg = structuredClone(data);
 reg.events = [
   { ...data.events[0], id: 'with-form', status: undefined, registration: true, registrationForm: 'wzeAYa' },
   { ...data.events[0], id: 'by-email', status: undefined, registration: true, registrationForm: undefined },
 ];
-const regHtml = renderProgramme(reg, { baseUrl: 'https://example.com/' });
+const regHtml = renderProgramme(reg, { features: regFeatures, baseUrl: 'https://example.com/' });
 const item = (id) => regHtml.slice(regHtml.indexOf(`<li id="${id}"`)).split('</li>')[0];
 ok(item('with-form').includes('href="https://tally.so/r/wzeAYa"') && !item('with-form').includes('mailto:'), 'with a form, Register links to the form, not email');
 ok(item('with-form').includes('data-tally-src="https://tally.so/embed/wzeAYa?') && !/<iframe/.test(regHtml), 'the inline form is prepared but not prerendered as an iframe');
@@ -81,7 +88,7 @@ ok(themed.length > 0 && missingThemes.length === 0, `themes follow the title in 
 // Recommended events elsewhere: marked for the grey style
 const recommendedIds = data.events.filter(isRecommended).map((e) => e.id);
 ok(recommendedIds.every((id) => new RegExp(`<li id="${id}" class="[^"]*\\brecommended\\b`).test(app)), 'recommended events carry the recommended class', recommendedIds.join(', '));
-const regLd = programmeJsonLd(reg).subEvent;
+const regLd = programmeJsonLd(reg, { registration: true }).subEvent;
 ok(regLd[0].offers.url === 'https://tally.so/r/wzeAYa' && regLd[1].offers.url.endsWith('#by-email'), 'JSON-LD: offer URL is the form, or the event on the page', regLd.map((e) => e.offers.url).join(', '));
 
 // Partner logos page (partners.html, grid written by scripts/partner-logos.mjs)

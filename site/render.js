@@ -7,8 +7,9 @@ export const FEATURES = {
   filter: true,          // "Filter" pill with a native <select> of event types, like the site's
   todayNowPast: false,   // TODAY / NOW labels; past days folded behind "Show past events (n)". Off since the
                          // exhibition closed (3 Dec 2026): the page is now an archive, with every event shown.
-  addToCalendar: true,   // 📅 menu per event (Google Calendar / .ics); subscribe to all in the footer
-};
+  addToCalendar: false,  // 📅 menu per event (Google Calendar / .ics); subscribe to all in the footer
+  registration: false,   // "Register" buttons (Tally form or email); the JSON-LD offer links to the form
+};                       // addToCalendar and registration: off since the exhibition closed, like todayNowPast
 
 const SITE_HOST = 'chybik-kristof.com';
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -136,7 +137,7 @@ export function renderProgramme(data, { features = FEATURES, updated = null, bas
   const eventItem = (e) => {
     const status = e.status ?? 'scheduled';
     const calendar = features.addToCalendar && status !== 'cancelled';
-    const hasDetails = Boolean(e.description || e.links?.length || e.registration || e.location || calendar);
+    const hasDetails = Boolean(e.description || e.links?.length || (features.registration && e.registration) || e.location || calendar);
     const end = endOf(e, meta);
     const attrs = { id: e.id, class: isRecommended(e) ? `${status} recommended` : status, 'data-type': e.type, 'data-date': e.date, 'data-start': e.start, 'data-end-at': end && `${end.date} ${end.time}` };
 
@@ -162,7 +163,7 @@ export function renderProgramme(data, { features = FEATURES, updated = null, bas
 
     // With a Tally form, Register is a link to the form's own page (no scripts, crawlers), which app.js turns
     // into a toggle for the form inline, in .register-form. Without one, it's the email as before.
-    const registerUrl = status !== 'cancelled' && registrationUrl(e, meta);
+    const registerUrl = features.registration && status !== 'cancelled' && registrationUrl(e, meta);
     const form = registerUrl && e.registrationForm;
     const register = registerUrl && h('a', form
       ? { class: 'btn register', href: registerUrl, target: '_blank', rel: 'noopener', 'aria-expanded': 'false', 'aria-controls': `register-${e.id}` }

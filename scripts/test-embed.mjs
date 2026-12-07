@@ -67,8 +67,8 @@ console.log('\nprerendered programme (crawlers, slow or failed scripts), 1440px'
   await live.close();
 }
 
-console.log('\nregistration form (Tally stubbed), 1440px');
-{
+if (FEATURES.registration) {
+  console.log('\nregistration form (Tally stubbed), 1440px');
   // Two registrable events get forms (the real data may not have any yet); tally.so is faked, so this runs offline.
   const withForms = structuredClone(data);
   const registrable = withForms.events.filter((e) => e.registration && e.status !== 'cancelled').slice(0, 2);
@@ -134,7 +134,7 @@ console.log('\ndark mode (the site’s html.dark, 21:00–07:59 local), 1440px')
 {
   // The browser clock is faked; ?now keeps the programme before the exhibition, so nothing is folded away.
   const withForm = structuredClone(data);
-  const registrable = withForm.events.find((e) => e.registration && e.status !== 'cancelled');
+  const registrable = FEATURES.registration && withForm.events.find((e) => e.registration && e.status !== 'cancelled');
   if (registrable) registrable.registrationForm = 'testDark';
   const colours = (frame) => frame.evaluate(() => {
     const css = (sel, prop) => { const el = document.querySelector(sel); return el && getComputedStyle(el)[prop]; };

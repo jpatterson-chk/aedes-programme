@@ -2,7 +2,7 @@
 // Search engines and AI tools read this to show and quote events (name, time, place, free entry).
 // Generated from programme.json at build time by prerender.mjs; never edited by hand.
 
-import { endOf, isRecommended, tallyFormUrl } from '../site/render.js';
+import { FEATURES, endOf, isRecommended, tallyFormUrl } from '../site/render.js';
 import { isoWithOffset } from './ics.mjs';
 import { ORGANIZER, PAGES_URL, pageDescription, venueName } from './page-meta.mjs';
 
@@ -28,7 +28,8 @@ function venuePlace(meta) {
 
 const organizer = { '@type': 'Organization', name: ORGANIZER.name, url: ORGANIZER.url };
 
-export function programmeJsonLd(data) {
+// registration: link offers to the Tally forms (off with FEATURES.registration, once the forms are closed).
+export function programmeJsonLd(data, { registration = FEATURES.registration } = {}) {
   const { meta } = data;
   const tz = meta.timezone;
   const venue = venuePlace(meta);
@@ -58,7 +59,7 @@ export function programmeJsonLd(data) {
       isAccessibleForFree: true,
       // Where to register: the event's Tally form if it has one, else the event on the page.
       offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR', availability: 'https://schema.org/InStock',
-        url: e.registration && e.registrationForm ? tallyFormUrl(e.registrationForm) : `${pageUrl}#${e.id}` },
+        url: registration && e.registration && e.registrationForm ? tallyFormUrl(e.registrationForm) : `${pageUrl}#${e.id}` },
       url: `${pageUrl}#${e.id}`,
     };
   });

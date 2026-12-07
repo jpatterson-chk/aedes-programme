@@ -10,7 +10,7 @@
     "registrationEmail": "berlin@chybik-kristof.com",
     "defaultDurationMinutes": 90,
     "intro": "The exhibition has now concluded. An archive of the programme events can be found below:",
-    "footer": "Free entry to all events. The programme is subject to change."
+    "footer": "Free entry to all events."
   },
   "types": [
     { "id": "lecture", "label": "lecture", "group": "Lectures" },
