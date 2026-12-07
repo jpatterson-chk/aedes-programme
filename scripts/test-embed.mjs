@@ -7,6 +7,7 @@ import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
 import { startDevServers } from './serve.mjs';
 import { checkAtWidth, measure, openEmbed, reporter, settled, until } from './embed-checks.mjs';
+import { FEATURES } from '../site/render.js';
 
 const HARNESS = 'http://localhost:8001/dev/embed-test.html';
 const FRAME_ORIGIN = 'http://localhost:8000';
@@ -28,8 +29,8 @@ for (const width of WIDTHS) {
   await checkAtWidth(browser, { url: HARNESS, frameOrigin: FRAME_ORIGIN, width, check });
 }
 
-console.log(`\ntoday / now / past at ${probeAt} (during "${probe.title}"), 1440px`);
-{
+if (FEATURES.todayNowPast) {
+  console.log(`\ntoday / now / past at ${probeAt} (during "${probe.title}"), 1440px`);
   const ctx = await openEmbed(browser, `${HARNESS}?now=${probeAt}`, FRAME_ORIGIN, 1440);
   const before = await settled(ctx);
   const s = await ctx.frame.evaluate(() => ({

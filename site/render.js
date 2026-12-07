@@ -5,7 +5,8 @@
 // Phase 4 features, each behind a flag: set one to false to turn it off (build and browser both read this).
 export const FEATURES = {
   filter: true,          // "Filter" pill with a native <select> of event types, like the site's
-  todayNowPast: true,    // TODAY / NOW labels; past days folded behind "Show past events (n)"
+  todayNowPast: false,   // TODAY / NOW labels; past days folded behind "Show past events (n)". Off since the
+                         // exhibition closed (3 Dec 2026): the page is now an archive, with every event shown.
   addToCalendar: true,   // 📅 menu per event (Google Calendar / .ics); subscribe to all in the footer
 };
 
