@@ -6,12 +6,13 @@
 import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FEATURES, isRecommended, renderProgramme } from '../site/render.js';
+import { FEATURES, isRecommended, isShown, renderProgramme } from '../site/render.js';
 import { jsonLdScript, programmeJsonLd } from './jsonld.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const html = await readFile(join(ROOT, 'dist', 'index.html'), 'utf8');
 const data = JSON.parse(await readFile(join(ROOT, 'site', 'data', 'programme.json'), 'utf8'));
+const shown = data.events.filter(isShown);
 
 let failed = 0;
 const ok = (cond, label, detail = '') => {
@@ -23,8 +24,10 @@ const escape = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').rep
 // Readable without scripts
 const app = html.match(/<main id="app">([\s\S]*?)<\/main>/)?.[1] ?? '';
 const ids = [...app.matchAll(/<li id="([^"]+)"/g)].map((m) => m[1]);
-ok(ids.length === data.events.length, `all ${data.events.length} events are in the HTML`, `found ${ids.length}`);
-const missingTitles = data.events.filter((e) => !app.includes(escape(e.title)));
+ok(ids.length === shown.length, `all ${shown.length} shown events are in the HTML`, `found ${ids.length}`);
+const hiddenIds = data.events.filter((e) => !isShown(e)).map((e) => e.id);
+ok(hiddenIds.every((id) => !ids.includes(id)), `hidden events are left out (${hiddenIds.length})`, hiddenIds.join(', '));
+const missingTitles = shown.filter((e) => !app.includes(escape(e.title)));
 ok(missingTitles.length === 0, 'every event title is in the HTML as text', missingTitles.map((e) => e.id).join(', '));
 ok(typeof document === 'undefined', 'render.js runs in Node (no DOM needed)');
 
@@ -39,8 +42,8 @@ const ldText = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/scr
 let ld = null;
 try { ld = JSON.parse(ldText); } catch (err) { ok(false, 'JSON-LD parses', err.message); }
 if (ld) {
-  const own = data.events.filter((e) => !isRecommended(e));
-  ok(ld['@type'] === 'ExhibitionEvent' && ld.subEvent?.length === own.length, `JSON-LD: ExhibitionEvent with ${own.length} events (recommended ones left out)`, `${ld['@type']}, ${ld.subEvent?.length}`);
+  const own = shown.filter((e) => !isRecommended(e));
+  ok(ld['@type'] === 'ExhibitionEvent' && ld.subEvent?.length === own.length, `JSON-LD: ExhibitionEvent with ${own.length} events (recommended and hidden ones left out)`, `${ld['@type']}, ${ld.subEvent?.length}`);
   // Summer time ends 25 Oct 2026: every event before is CEST (+02:00), every event after is CET (+01:00).
   const wrongOffset = ld.subEvent.filter((e) => !e.startDate.endsWith(e.startDate < '2026-10-25' ? '+02:00' : '+01:00'));
   ok(wrongOffset.length === 0, 'every event has the right offset either side of the 25 Oct DST change', wrongOffset.map((e) => e.startDate).join(', '));

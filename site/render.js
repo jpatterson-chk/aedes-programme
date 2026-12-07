@@ -59,6 +59,9 @@ export function endOf(e, meta) {
 // shown greyed out, and left out of the exhibition's structured data (scripts/jsonld.mjs).
 export const isRecommended = (e) => e.type === 'recommended';
 
+// "hidden": true keeps an event in the data (its id, the .ics files) but off the page and out of the JSON-LD.
+export const isShown = (e) => !e.hidden;
+
 // Registration: the event's Tally form (registrationForm) when it has one, else an email to meta.registrationEmail.
 // tally.so/r/ is the form on its own page; tally.so/embed/ is the same form for the inline iframe (app.js).
 const TALLY = 'https://tally.so';
@@ -125,7 +128,7 @@ export function renderProgramme(data, { features = FEATURES, updated = null, bas
   const { meta } = data;
   const types = new Map(data.types.map((t) => [t.id, t]));
   const themes = new Map((data.themes ?? []).map((t) => [t.id, t]));
-  const events = [...data.events].sort((a, b) => `${a.date} ${a.start}`.localeCompare(`${b.date} ${b.start}`));
+  const events = data.events.filter(isShown).sort((a, b) => `${a.date} ${a.start}`.localeCompare(`${b.date} ${b.start}`));
   // webcal:// makes calendar apps subscribe to programme.ics (and keep it updated) rather than import it once.
   const subscribeUrl = new URL('programme.ics', baseUrl).href.replace(/^https?:/, 'webcal:');
 

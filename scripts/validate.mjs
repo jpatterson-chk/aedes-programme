@@ -13,7 +13,7 @@ const DEFAULT_FILE = join(dirname(fileURLToPath(import.meta.url)), '..', 'site',
 
 const EVENT_FIELDS = new Set([
   'id', 'date', 'start', 'end', 'type', 'title', 'people', 'location', 'description',
-  'links', 'status', 'note', 'registration', 'registrationForm', 'themes', 'missing',
+  'links', 'status', 'note', 'registration', 'registrationForm', 'themes', 'missing', 'hidden',
 ]);
 const STATUSES = ['scheduled', 'cancelled', 'changed'];
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -163,6 +163,7 @@ export function validate(data) {
     if (e.status !== undefined && !STATUSES.includes(e.status)) err('"status"', `must be one of ${STATUSES.join(', ')}, got ${JSON.stringify(e.status)}.`);
     if (e.note !== undefined && typeof e.note !== 'string') err('"note"', 'must be text.');
     if (e.registration !== undefined && typeof e.registration !== 'boolean') err('"registration"', 'must be true or false (no quotes).');
+    if (e.hidden !== undefined && typeof e.hidden !== 'boolean') err('"hidden"', 'must be true or false (no quotes).');
     if (e.registration === true && !e.registrationForm && isObject(meta) && !meta.registrationEmail) err('"registration"', 'is true but there is no "registrationForm" and meta has no "registrationEmail".');
     if (e.registrationForm !== undefined) {
       if (typeof e.registrationForm !== 'string' || !TALLY_ID.test(e.registrationForm)) err('"registrationForm"', `must be the Tally form id only, the part after tally.so/r/ (e.g. "wzeAYa"), got ${JSON.stringify(e.registrationForm)}.`);

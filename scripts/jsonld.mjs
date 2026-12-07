@@ -2,7 +2,7 @@
 // Search engines and AI tools read this to show and quote events (name, time, place, free entry).
 // Generated from programme.json at build time by prerender.mjs; never edited by hand.
 
-import { FEATURES, endOf, isRecommended, tallyFormUrl } from '../site/render.js';
+import { FEATURES, endOf, isRecommended, isShown, tallyFormUrl } from '../site/render.js';
 import { isoWithOffset } from './ics.mjs';
 import { ORGANIZER, PAGES_URL, pageDescription, venueName } from './page-meta.mjs';
 
@@ -36,7 +36,7 @@ export function programmeJsonLd(data, { registration = FEATURES.registration } =
   const pageUrl = meta.publicUrl ?? PAGES_URL;
   const types = new Map(data.types.map((t) => [t.id, t]));
   // Recommended events elsewhere aren't part of the exhibition, organised by the studio or necessarily free.
-  const events = data.events.filter((e) => !isRecommended(e))
+  const events = data.events.filter((e) => isShown(e) && !isRecommended(e))
     .sort((a, b) => `${a.date} ${a.start}`.localeCompare(`${b.date} ${b.start}`));
 
   const subEvent = events.map((e) => {

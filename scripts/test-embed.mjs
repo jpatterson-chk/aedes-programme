@@ -7,7 +7,7 @@ import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
 import { startDevServers } from './serve.mjs';
 import { checkAtWidth, measure, openEmbed, reporter, settled, until } from './embed-checks.mjs';
-import { FEATURES } from '../site/render.js';
+import { FEATURES, isShown } from '../site/render.js';
 
 const HARNESS = 'http://localhost:8001/dev/embed-test.html';
 const FRAME_ORIGIN = 'http://localhost:8000';
@@ -56,7 +56,7 @@ console.log('\nprerendered programme (crawlers, slow or failed scripts), 1440px'
   await page.goto(HARNESS.replace(':8001/dev/embed-test.html', ':8000/'), { waitUntil: 'networkidle' });
   const staticHtml = await page.locator('.programme').evaluate((e) => e.outerHTML);
   const events = await page.locator('.day li').count();
-  check(events === data.events.length && await page.locator('.day li .title').first().isVisible(), 'programme readable with JavaScript off', `${events} events`);
+  check(events === data.events.filter(isShown).length && await page.locator('.day li .title').first().isVisible(), 'programme readable with JavaScript off', `${events} events`);
   await ctx.close();
 
   // Before the exhibition, so no TODAY / NOW / past state is added on top of the prerendered markup.

@@ -144,7 +144,8 @@
       "end": "17:00",
       "type": "workshop",
       "title": "RUNDHERUM: open family workshop about architecture and city life",
-      "status": "cancelled"
+      "status": "cancelled",
+      "hidden": true
     },
     {
       "id": "2026-11-17-lecture-modernism-across-borders",
